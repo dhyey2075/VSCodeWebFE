@@ -10,35 +10,33 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchWorkspaces = async () => {
-      const res = await fetch(`${apiUrl}/api/workspace`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        setLoading(false);
-        localStorage.removeItem('token');
-        navigate('/signin');
-        return;
-      }
-      const data = await res.json();
-      setWorkspaces(data.data);
+  const fetchWorkspaces = async () => {
+    const res = await fetch(`${apiUrl}/api/workspace`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
       setLoading(false);
-    };
-    fetchWorkspaces();
+      localStorage.removeItem('token');
+      navigate('/signin');
+      return;
+    }
+    const data = await res.json();
+    setWorkspaces(data.data ?? []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (token) fetchWorkspaces();
   }, [token]);
 
-  const handleCreateWorkspace = async() => {
+  const handleCreateWorkspace = async () => {
     const res = await fetch(`${apiUrl}/api/workspace`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: JSON.stringify({}),
     });
-    if (!res.ok) {
-      return;
-    }
-    const data = await res.json();
-    setWorkspaces([...workspaces, data.data]);
+    if (!res.ok) return;
+    await fetchWorkspaces();
   };
 
   const handleWorkspaceClick = (id) => {
